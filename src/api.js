@@ -8,6 +8,13 @@ const METODOS_MUTACAO = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 let csrfToken = "";
 
+export function urlDaApi(caminho) {
+  const base = String(import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/$/, "");
+  const url = String(caminho || "");
+  if (!base || /^https?:\/\//i.test(url)) return url;
+  return base + (url.startsWith("/") ? url : `/${url}`);
+}
+
 function caminhoDaUrl(url) {
   const bruto = String(url || "");
   try {
@@ -24,6 +31,10 @@ function avisarSessaoExpirada(url, status) {
   window.dispatchEvent(new Event("educamais:sessao-expirada"));
 }
 
+export function registrarRespostaHttp(url, status) {
+  avisarSessaoExpirada(url, status);
+}
+
 function erroCsrf(body) {
   const texto = String((body && body.error) || "");
   return /csrf/i.test(texto);
@@ -31,7 +42,7 @@ function erroCsrf(body) {
 
 export async function obterCsrfToken(force = false) {
   if (csrfToken && !force) return csrfToken;
-  const res = await fetch("/api/csrf-token", { credentials: "include" });
+  const res = await fetch(urlDaApi("/api/csrf-token"), { credentials: "include" });
   const body = await res.json().catch(() => ({}));
   csrfToken = (body && body.data && body.data.csrfToken) || "";
   return csrfToken;
@@ -51,7 +62,7 @@ export async function request(url, options = {}) {
   if (METODOS_MUTACAO.has(method) && !headers["X-CSRF-Token"]) {
     headers["X-CSRF-Token"] = await obterCsrfToken();
   }
-  const res = await fetch(url, {
+  const res = await fetch(urlDaApi(url), {
     credentials: "include",
     ...options,
     headers,
@@ -88,7 +99,7 @@ function nomeDoPdf(res) {
 export async function baixarPdf(url) {
   const janela = typeof window !== "undefined" ? window.open("", "_blank") : null;
   try {
-    const res = await fetch(url, { credentials: "include" });
+    const res = await fetch(urlDaApi(url), { credentials: "include" });
     const tipo = (res.headers.get("content-type") || "").toLowerCase();
     if (res.ok && tipo.includes("application/pdf")) {
       const blob = await res.blob();
@@ -136,6 +147,7 @@ function mensagemAmigavel(status, bruto) {
   if (status === 403) return "Você não tem permissão para esta ação.";
   if (status === 404) return "Registro não encontrado.";
   if (status === 401) return "Sessão expirada. Entre novamente.";
+  if (status === 413) return "O arquivo excede o tamanho máximo permitido.";
   if (status >= 500) return "Não foi possível concluir a operação. Tente novamente.";
   return "Não foi possível concluir a operação. Verifique os dados e tente novamente.";
 }

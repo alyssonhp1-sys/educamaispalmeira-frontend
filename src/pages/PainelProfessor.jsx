@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { request, jsonBody } from "../api.js";
+import { request, jsonBody, urlDaApi } from "../api.js";
 import { classeStatusPlano, rotuloEtapa, rotuloQuantidade, rotuloStatusPlano } from "../ui.js";
 import { AtencaoNecessaria, EmptyState, FeedbackMessage, Field, PageHeader } from "../components/uiKit.jsx";
 
@@ -201,7 +201,7 @@ export default function PainelProfessor({ data, onReload }) {
                 </div>
                 <p className="muted">{p.conteudo}</p>
                 {p.arquivo && (
-                  <a className="btn btn-sm btn-outline" href={`/api/planejamentos/${p.id}/arquivo`}>
+                  <a className="btn btn-sm btn-outline" href={urlDaApi(`/api/planejamentos/${p.id}/arquivo`)}>
                     Baixar anexo
                   </a>
                 )}

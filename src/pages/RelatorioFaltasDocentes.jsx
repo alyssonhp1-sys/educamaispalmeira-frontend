@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Kpi from "../components/Kpi.jsx";
 import { EmptyState, FeedbackMessage, Field, PageHeader, DateInput } from "../components/uiKit.jsx";
-import { request } from "../api.js";
+import { registrarRespostaHttp, request, urlDaApi } from "../api.js";
 
 function qs(filtros) {
   const p = new URLSearchParams();
@@ -75,12 +75,13 @@ export default function RelatorioFaltasDocentes({ user }) {
     setErro("");
     setExportando(true);
     try {
-      const res = await fetch(`/api/faltas-docentes/relatorio.csv?${queryFiltros(filtros)}`, {
+      const res = await fetch(urlDaApi(`/api/faltas-docentes/relatorio.csv?${queryFiltros(filtros)}`), {
         credentials: "include",
       });
       const tipo = (res.headers.get("content-type") || "").toLowerCase();
       if (!res.ok || tipo.includes("application/json")) {
         const body = await res.json().catch(() => ({}));
+        registrarRespostaHttp(urlDaApi(`/api/faltas-docentes/relatorio.csv?${queryFiltros(filtros)}`), res.status);
         throw new Error(body.error || "Não foi possível exportar o CSV.");
       }
       const blob = await res.blob();

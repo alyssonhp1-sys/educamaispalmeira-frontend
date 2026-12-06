@@ -4,7 +4,7 @@ import Modal from "../components/Modal.jsx";
 import Kpi from "../components/Kpi.jsx";
 import { DetalheAula } from "../components/DiarioAula.jsx";
 import CalendarioLetivo from "../components/CalendarioLetivo.jsx";
-import { request, jsonBody } from "../api.js";
+import { request, jsonBody, urlDaApi } from "../api.js";
 import { classeStatusAula, classeStatusPlano, rotuloQuantidade, rotuloStatusAula, rotuloStatusPlano } from "../ui.js";
 import { AtencaoNecessaria, EmptyState, FeedbackMessage, PageHeader } from "../components/uiKit.jsx";
 import { ListaOcorrenciasEscola, RegistrarFaltaDocenteModal } from "../components/FaltaDocente.jsx";
@@ -252,7 +252,7 @@ export default function DashboardCoordenador({ data, onReload }) {
               </div>
               <p className="muted">{p.conteudo}</p>
               {p.arquivo && (
-                <a className="btn btn-sm btn-outline" href={`/api/planejamentos/${p.id}/arquivo`}>
+                <a className="btn btn-sm btn-outline" href={urlDaApi(`/api/planejamentos/${p.id}/arquivo`)}>
                   Baixar anexo
                 </a>
               )}

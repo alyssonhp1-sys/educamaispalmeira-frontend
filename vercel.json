@@ -1,0 +1,41 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "${RENDER_API_ORIGIN}/api/$1",
+      "env": ["RENDER_API_ORIGIN"],
+      "headers": {
+        "Cache-Control": "no-store",
+        "CDN-Cache-Control": "no-store",
+        "x-vercel-enable-rewrite-caching": "0"
+      }
+    },
+    {
+      "src": "/documentos/(.*)",
+      "dest": "${RENDER_API_ORIGIN}/documentos/$1",
+      "env": ["RENDER_API_ORIGIN"],
+      "headers": {
+        "Cache-Control": "no-store",
+        "CDN-Cache-Control": "no-store",
+        "x-vercel-enable-rewrite-caching": "0"
+      }
+    },
+    {
+      "src": "/relatorio/(.*)",
+      "dest": "${RENDER_API_ORIGIN}/relatorio/$1",
+      "env": ["RENDER_API_ORIGIN"],
+      "headers": {
+        "Cache-Control": "no-store",
+        "CDN-Cache-Control": "no-store",
+        "x-vercel-enable-rewrite-caching": "0"
+      }
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!api(?:/|$)|documentos(?:/|$)|relatorio(?:/|$)|static(?:/|$)).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
